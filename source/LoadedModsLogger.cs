@@ -7,7 +7,7 @@ public static class LoadedModsLogger
 {
     public static void LogLoadedMods(ICoreAPI api)
     {
-        string[] headers = { "ModID", "Version", "Name", "FileName", "Dependencies", "Authors", "ModDB (if alias set by author)" };
+        string[] headers = { "ModID", "Version", "Name", "FileName", "Dependencies", "Authors", "Website" };
 
         List<string[]> rows = api.ModLoader.Mods
             .Select(mod => new[]
@@ -18,7 +18,8 @@ public static class LoadedModsLogger
                 mod.FileName,
                 AggregateModDependencies(mod.Info.Dependencies),
                 AggregateModAuthors(mod.Info.Authors, mod),
-                $"https://mods.vintagestory.at/{mod.Info.ModID}"
+                // Mod IDs are not necessarily ModDB page aliases. Use the author-provided URL.
+                string.IsNullOrWhiteSpace(mod.Info.Website) ? "-" : mod.Info.Website
             })
             .OrderBy(row => row[5])
             .ToList();
